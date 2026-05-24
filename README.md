@@ -21,42 +21,6 @@ Consumer (Python)
 - Python 3
 - `pika` library (`pip install pika`)
 
-### 1. Start RabbitMQ
-```bash
-docker compose up -d
-```
-Dashboard: http://localhost:15672 (login: `guest` / `guest`)
-
-### 2. Run Producer (sends 10 messages)
-```bash
-python3 producer.py
-```
-
-### 3. Run Consumer (listens and processes messages)
-```bash
-python3 consumer.py
-```
-
-### 4. Send message via curl
-```bash
-curl -u guest:guest \
-  -H "content-type:application/json" \
-  -X POST \
-  -d '{
-    "properties": {},
-    "routing_key": "events",
-    "payload": "{\"username\": \"curl_user\", \"event_type\": \"curl_test\", \"timestamp\": \"2026-05-24T21:30:00\"}",
-    "payload_encoding": "string"
-  }' \
-  http://localhost:15672/api/exchanges/%2F/amq.default/publish
-```
-
-### 5. Bonus: 3 Competing Consumers
-```bash
-python3 bonus_experiment.py
-```
-
----
 
 ## Files
 
@@ -95,16 +59,6 @@ Messages are produced and consumed almost instantly. The queue stays near-empty 
 - **Ready**: Messages sitting in the queue waiting to be delivered to a consumer.
 - **Unacked (Unacknowledged)**: Messages that have been delivered to a consumer but NOT yet acknowledged. With `auto_ack=True`, this is always 0 because messages are acked on delivery. With manual ack (`auto_ack=False`), messages stay "unacked" until the consumer explicitly calls `basic_ack()`.
 
-### Bonus: 3 Competing Consumers
-
-```
-Consumer 1 processed 3 messages
-Consumer 2 processed 4 messages
-Consumer 3 processed 3 messages
-Total: 10 messages distributed across 3 consumers
-```
-
-RabbitMQ distributed messages round-robin across the 3 consumers. With `prefetch_count=1`, each consumer only gets 1 message at a time, ensuring fair distribution even when processing times vary.
 
 ---
 
@@ -175,10 +129,4 @@ You can add more consumers to process messages faster without changing the produ
 - When you need to fan out one event to multiple independent services.
 - When you want to scale consumers independently of producers.
 
----
 
-## Cleanup
-
-```bash
-docker compose down
-```
